@@ -37,6 +37,10 @@ function initHost(){
  Object.assign(host.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:'2147483000'});
  shadow=host.attachShadow({mode:'open'});shadow.innerHTML='<style>@import url("/platform/site-editor.css");</style><div id="widget"></div><div id="outline" hidden></div><div id="selection-label" hidden aria-hidden="true"></div><div id="picker-tip" hidden></div>';
  document.body.append(host);
+ const initialPanel=shadow;
+ const settle=()=>{const log=initialPanel.querySelector('#chat-history');if(log&&log.scrollTop===0)log.scrollTop=log.scrollHeight};
+ initialPanel.querySelector('style').addEventListener('load',settle,{once:true});
+ requestAnimationFrame(()=>requestAnimationFrame(settle));
 }
 const ui=()=>shadow.querySelector('#widget');
 function attachmentUI(){

@@ -13,7 +13,7 @@ async function healthy(){try{return (await(await fetch(base+'/__editor/health',{
  }
  if(!process.argv.includes('--no-browser')){
   const editor=process.argv.includes('--editor'),key=editor?fs.readFileSync(path.join(root,'backups','.site-editor-private/owner-key.txt'),'utf8').trim():'';
-  const url=editor?base+'/admin/index.html#editor-login='+key:base+'/';
+  const url=editor?base+'/?edit=1#editor-login='+key:base+'/';
   const browser=spawn('explorer.exe',[url],{detached:true,windowsHide:true,stdio:'ignore'});browser.unref();
  }
  console.log('Site ready: '+base+'/');

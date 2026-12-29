@@ -13,7 +13,7 @@ export function translate(text){if(language==='bg')return text;const key=normali
  return value;
 }
 const replacements=[
- ['Психолог Цвети Симеонова','Psychologist Tsveti Simeonova'],['Цветомила Симеонова','Tsvetomila Simeonova'],['Цвети Симеонова','Tsveti Simeonova'],
+ ['Психолог Цветомила Димитрова','Psychologist Tsvetomila Dimitrova'],['Цветомила Димитрова','Tsvetomila Dimitrova'],
  ['Заявка №','Request #'],['Поръчка №','Order #'],['Избран час:','Selected appointment:'],['Заявен час:','Requested appointment:'],['Нов час:','New appointment:'],['Първоначален час:','Original appointment:'],['Текущ час:','Current appointment:'],['Клиентска бележка:','Client note:'],['Бележка:','Note:'],['Общо:','Total:'],['Намерени:','Found:'],['Показани:','Shown:'],['Източник:','Source:'],['Проверено на','Reviewed on'],['Редакция:','Edit:'],
  ['Самостоятелен редакционен преразказ на български.','Independent editorial summary.'],['Водещ: Демо психолог','Facilitator: Demo psychologist'],['Часова зона:','Time zone:'],['Валута:','Currency:'],
  ['Демо посетител','Demo visitor'],['Демо психолог','Demo psychologist'],['Демо администратор','Demo administrator'],['консултации','consultations'],['консултация','consultation'],['за консултация','per consultation'],['минути','minutes'],['места','places'],

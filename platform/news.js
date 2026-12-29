@@ -12,6 +12,26 @@ function mountArticleComments(article){
  container.dataset.noTranslate='';container.setAttribute('aria-labelledby','article-comments-title');
  const articleBody=root.querySelector('.news-article-body');
  articleBody.insertBefore(container,articleBody.querySelector(':scope > a.news-read'));
+ const thread=document.createElement('section');
+ thread.id='published-comments';thread.className='news-sources approved-comments';thread.dataset.noTranslate='';
+ container.before(thread);
+ let items=null,failed=false,allow=false;
+ function list(){
+  const heading='<h2>'+t('Последни коментари','Latest comments')+'</h2>';
+  thread.innerHTML=heading+(failed?'<p>'+t('Коментарите не се заредиха.','Comments could not be loaded.')+'</p>':items===null?'<p>'+t('Зареждане…','Loading…')+'</p>':
+   items.length?items.map(m=>'<article><time datetime="'+esc(m.createdAt)+'">'+esc(new Date(m.createdAt).toLocaleDateString(t('bg-BG','en-GB'),{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Sofia'}))+'</time><p>'+esc(m.text)+'</p></article>').join(''):
+   '<p>'+t('Все още няма публикувани коментари.','No comments have been published yet.')+'</p>');
+ }
+ async function refreshComments(){
+  try{
+   const r=await fetch('/api/article-comments?article='+encodeURIComponent(article.id),{cache:'no-store'});
+   if(!r.ok)throw Error();
+   items=(await r.json()).comments;failed=false;
+  }catch{failed=true}
+  list();
+ }
+ list();refreshComments();addEventListener('focus',refreshComments);
+ addEventListener('site-language-change',list);
  const draft={name:'',email:'',message:''};
  let sending=false,notice='';
  const notices={
@@ -23,6 +43,7 @@ function mountArticleComments(article){
  };
  function remember(){
   const form=container.querySelector('form');
+  if(form)allow=form.elements.consent.checked;
   if(form)for(const key of Object.keys(draft))draft[key]=form.elements[key].value;
  }
  function render(keepDraft=true){
@@ -30,7 +51,7 @@ function mountArticleComments(article){
   const active=container.contains(document.activeElement)?document.activeElement:null;
   const activeName=active?.name;let caret;
   try{caret=active?.selectionStart}catch{}
-  container.innerHTML='<h2 id="article-comments-title">'+t('Остави коментар','Leave a comment')+'</h2><p class="news-meta">'+t('Коментарът се изпраща до администратора и не се публикува автоматично. Не включвай чувствителна лична или здравна информация.','Your comment is sent to the administrator and is not published automatically. Do not include sensitive personal or health information.')+'</p><form id="article-comment-form"><fieldset '+(sending?'disabled':'')+'><label for="comment-name">'+t('Име','Name')+'</label><input id="comment-name" name="name" autocomplete="name" required maxlength="100" value="'+esc(draft.name)+'"><label for="comment-email">'+t('Имейл · само за връзка','Email · for contact only')+'</label><input id="comment-email" name="email" type="email" autocomplete="email" required maxlength="254" value="'+esc(draft.email)+'"><label for="comment-text">'+t('Твоят коментар','Your comment')+'</label><textarea id="comment-text" name="message" required minlength="5" maxlength="1500" rows="5">'+esc(draft.message)+'</textarea><div hidden aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit">'+t(sending?'Изпращане…':'Изпрати коментара',sending?'Sending…':'Send comment')+'</button></fieldset><p id="article-comment-status" class="news-meta" role="status" aria-live="polite">'+(notices[notice]?esc(notices[notice]()):'')+'</p></form>';
+  container.innerHTML='<h2 id="article-comments-title">'+t('Остави коментар','Leave a comment')+'</h2><p class="news-meta">'+t('Коментарът се изпраща до администратора и не се публикува автоматично. Не включвай чувствителна лична или здравна информация.','Your comment is sent to the administrator and is not published automatically. Do not include sensitive personal or health information.')+'</p><form id="article-comment-form"><fieldset '+(sending?'disabled':'')+'><label for="comment-name">'+t('Име','Name')+'</label><input id="comment-name" name="name" autocomplete="name" required maxlength="100" value="'+esc(draft.name)+'"><label for="comment-email">'+t('Имейл · само за връзка','Email · for contact only')+'</label><input id="comment-email" name="email" type="email" autocomplete="email" required maxlength="254" value="'+esc(draft.email)+'"><label for="comment-text">'+t('Твоят коментар','Your comment')+'</label><textarea id="comment-text" name="message" required minlength="5" maxlength="1500" rows="5">'+esc(draft.message)+'</textarea><label class="publication-choice"><input type="checkbox" name="consent" '+(allow?'checked':'')+'><span>'+t('Съгласен съм текстът ми да се покаже без име и имейл след одобрение. Ако не избера тази опция, коментарът ще остане личен.','I agree to my text appearing without my name or email after approval. Leave this unchecked to keep it private.')+'</span></label><div hidden aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit">'+t(sending?'Изпращане…':'Изпрати коментара',sending?'Sending…':'Send comment')+'</button></fieldset><p id="article-comment-status" class="news-meta" role="status" aria-live="polite">'+(notices[notice]?esc(notices[notice]()):'')+'</p></form>';
   container.querySelector('form').addEventListener('submit',submit);
   if(activeName&&!sending){const field=container.querySelector('form').elements[activeName];if(field){field.focus();if(typeof caret==='number')try{field.setSelectionRange(caret,caret)}catch{}}}
  }
@@ -40,15 +61,13 @@ function mountArticleComments(article){
   remember();
   const text=draft.message.trim();
   if(text.length<5){notice='short';render();return}
-  const message='[article-comment:v1]\n'+JSON.stringify({articleId:article.id,title:article.title.slice(0,300),titleEn:(article.en?.title||article.title).slice(0,300),text});
-  if(message.length>3900){notice='long';render();return}
-  const payload={name:draft.name.trim(),email:draft.email.trim(),message,website:form.elements.website.value};
+  const payload={articleId:article.id,name:draft.name.trim(),email:draft.email.trim(),text,consent:allow,website:form.elements.website.value};
   sending=true;notice='';render();
   try{
-   const response=await fetch('/api/contact',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   const response=await fetch('/api/article-comments',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
    if(!response.ok){notice=response.status===429?'rate':'error';return}
    const result=await response.json();if(result.ok!==true)throw Error('Unconfirmed response');
-   draft.name='';draft.email='';draft.message='';notice='success';
+   draft.name='';draft.email='';draft.message='';allow=false;notice='success';
   }catch{notice='error'}
   finally{sending=false;render(notice!=='success')}
  }
@@ -64,7 +83,7 @@ try{
   document.querySelector('.news-heading').remove();
   if(!a){document.title='Публикацията не е намерена';root.innerHTML='<h1>Публикацията не е намерена</h1><p><a href="news.html">Върни се към новините →</a></p>';}
   else{
-   document.title=a.title+' · Психолог Цвети Симеонова';
+   document.title=a.title+' · Психолог Цветомила Димитрова';
    root.innerHTML='<article class="news-article"><a class="news-read" href="news.html">← Всички публикации</a>'+meta(a)+'<h1>'+esc(a.title)+'</h1><p class="news-lead">'+esc(a.summary)+'</p><figure>'+image(a,true)+'<figcaption>Тематична AI илюстрация. Сцената не представя действителните участници или точните занимания от изследването.</figcaption></figure><div class="news-article-body"><p class="news-evidence">'+esc(a.evidence)+' · Източник: '+esc(date(a.sourceDate))+'</p>'+facts(a)+a.sections.map(s=>'<section><h2>'+esc(s.title)+'</h2><p>'+esc(s.text)+'</p></section>').join('')+'<aside class="news-limit"><h2>Важно при тълкуването</h2><p>'+esc(a.limitations)+'</p></aside><section class="news-sources"><h2>Източници</h2><ul>'+a.sources.map(s=>'<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+' ↗</a></li>').join('')+'</ul><p class="news-meta">Самостоятелен редакционен преразказ на български. Проверено на '+esc(date(a.reviewedAt||a.publishedAt))+'.</p></section><a class="news-read" href="news.html#archive">Към архива →</a></div></article>';
    mountArticleComments(a);
   }

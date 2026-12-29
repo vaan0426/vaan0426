@@ -8,6 +8,14 @@ const schema={type:'object',additionalProperties:false,required:['summary','edit
 schema.required.push('cmsEdits');
 schema.properties.cmsEdits={type:'array',items:{type:'object',additionalProperties:false,required:['id','baseSha256','title','body','titleEn','bodyEn'],properties:{id:{type:'integer'},baseSha256:{type:'string'},title:{type:'string'},body:{type:'string'},titleEn:{type:'string'},bodyEn:{type:'string'}}}};
 const publicPages=['index.html','news.html','booking.html','events.html','packages.html','cart.html','account.html','login.html','page.html','admin/index.html'];
+function chooseModel(choice='auto',message=''){
+ if(!['auto','sol','astra'].includes(choice))throw fail('Избери Автоматично, Sol или Astra.');
+ const complex=/(резерв|пакет|график|плащан|слот|админ|парол|сигур|модул|функци|логик|достъп|профил|формуляр|форма за|валидац|календар|интеграци|навигац|мобил|меню|менюта|грешк|бъг|не работ|не се |всички|записване|запазване на час|програмира|регистрац|структур|поръчк|booking|checkout|payment|package|account|sign.in|integration|across|all pages|admin|responsive|mobile|navigation|logic|error|bug|security|database|schedule|workflow|form\b|component|script)/iu;
+ const visual=/(текст|заглави|надпис|правопис|цвят|цвет|нюанс|шрифт|размер|лого|подравн|центри|изображени|снимк|преве|превод|разстояни|фон|премести|смени дум|пренапиши|заглав|typography|font|size|background|colou?r|image|photo|text|title|heading|align|translate|wording|spelling|spacing|caption|logo)/iu;
+ const simple=message.length<=600&&!complex.test(message)&&visual.test(message);
+ const model=(choice==='auto'?simple:choice==='sol')?'gpt-6.2-sol':'gpt-6.3-astra';
+ return {mode:choice,model};
+}
 function manifest(root){
  const files=[...publicPages,'tessellate-custom.css','tessellate-custom.js','platform/news/articles.json'];
  for(const entry of fs.readdirSync(path.join(root,'platform'),{withFileTypes:true})){
@@ -90,7 +98,7 @@ function createEditor(root,options={}){
   for await(const chunk of req){bytes+=chunk.length;if(bytes>20*1024*1024)throw fail('Снимката или заявката е прекалено голяма.',413);chunks.push(chunk)}
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw fail('Невалидна заявка.')}
  }
- const publicJob=job=>({id:job.id,status:job.status,message:job.message,answer:job.answer||'',selection:job.selection,createdAt:job.createdAt,startedAt:job.startedAt,finishedAt:job.finishedAt,lastActivityAt:job.lastActivityAt||job.createdAt,events:job.events||[],changed:job.changed||[],backup:job.backup||null,checks:job.checks||[],hasScreenshot:job.hasScreenshot,attachments:job.attachments||[]});
+ const publicJob=job=>({id:job.id,model:job.model,mode:job.mode,status:job.status,message:job.message,answer:job.answer||'',selection:job.selection,createdAt:job.createdAt,startedAt:job.startedAt,finishedAt:job.finishedAt,lastActivityAt:job.lastActivityAt||job.createdAt,events:job.events||[],changed:job.changed||[],backup:job.backup||null,checks:job.checks||[],hasScreenshot:job.hasScreenshot,attachments:job.attachments||[]});
  function progress(job,phase){const at=new Date().toISOString();job.lastActivityAt=at;job.events||=[];if(job.events.at(-1)?.phase!==phase){job.events.push({phase,at});job.events=job.events.slice(-16);persist()}}
  async function run(job,screenshot,uploads=[]){
   busy=true;job.status='running';job.startedAt=new Date().toISOString();progress(job,'preparing');
@@ -110,7 +118,7 @@ function createEditor(root,options={}){
    else for(const p of ['platform/public.js','platform/core.js'])selectedSources.add(p);
    const context=original.filter(x=>selectedSources.has(x.path)).map(x=>({...x,content:fs.readFileSync(safeFile(root,x.path),'utf8')}));
    const prompt=[
-    'You are the local website editor for psychologist Цветомила Симеонова. Reply naturally in Bulgarian, unless the owner writes English.',
+    'You are the local website editor for psychologist Цветомила Димитрова. Reply naturally in Bulgarian, unless the owner writes English.',
     'The owner explicitly authorizes applying the requested website changes automatically. You are read-only: DO NOT modify files or run modifying tools. Return a JSON edit proposal; the trusted host will validate, back up, and apply it. Do not ask for routine approvals.',
     'Read AGENTS.md and PROJECT-STATUS.md as needed. Follow project backups, BG/EN, scientific fidelity and original-image preservation requirements. The host makes verified backups before applying this batch.',
     'Limit the change to the owner request. Do not change authentication, server, launchers, automation, credentials or the chat infrastructure. No external messaging, purchases, deployments, software installation, API keys, or arbitrary command execution.',
@@ -142,12 +150,19 @@ function createEditor(root,options={}){
   finally{busy=false;job.finishedAt=new Date().toISOString();if(job.status==='error')progress(job,'error');persist();}
  }
  async function callCodex(prompt,runDir,imageFiles,job){
-  const cli=process.env.SITE_EDITOR_CODEX||path.join(process.env.LOCALAPPDATA||'','Programs/OpenAI/Codex/bin/codex.exe');
+  const local=process.env.LOCALAPPDATA||'',bin=path.join(local,'OpenAI/Codex/bin');
+  let cli=process.env.SITE_EDITOR_CODEX||path.join(local,'Programs/OpenAI/Codex/bin/codex.exe');
+  if(!process.env.SITE_EDITOR_CODEX&&local&&!fs.existsSync(cli)&&fs.existsSync(bin)){
+   const installed=fs.readdirSync(bin,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>path.join(bin,d.name,'codex.exe')).filter(p=>fs.existsSync(p));
+   cli=installed.sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs)[0]||cli;
+  }
   if(!fs.existsSync(cli))throw fail('Codex CLI не е намерен на този компютър.');
   const output=path.join(runDir,'proposal.json'),schemaFile=path.join(runDir,'schema.json');fs.writeFileSync(schemaFile,JSON.stringify(schema));
   let source=null;try{source=JSON.parse(fs.readFileSync(path.join(root,'editor/context.json'),'utf8')).sourceThread}catch{}
   const args=['--ask-for-approval','never','exec','--sandbox','read-only','--skip-git-repo-check','-C',root,'--output-schema',schemaFile,'--json'];
-  if(state.workerThread)args.push('resume',state.workerThread);
+  args.push('--model',job.model);
+  const previous=state.modelThreads?.[job.model];
+  if(previous)args.push('resume',previous);
   else if(source)args.push('fork',source);
   for(const file of imageFiles)args.push('-i',file);
   args.push('-o',output,'-');
@@ -160,7 +175,7 @@ function createEditor(root,options={}){
     child.stdout.on('data',chunk=>{
      bytes+=chunk.length;if(bytes>2000000){child.kill();return}
      job.lastActivityAt=new Date().toISOString();buffer+=chunk.toString();let end;
-     while((end=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,end);buffer=buffer.slice(end+1);try{const event=JSON.parse(line);if(event.type==='thread.started'&&/^[0-9a-f-]{36}$/.test(event.thread_id)){state.workerThread=event.thread_id;persist();progress(job,'working')}else if(event.type==='turn.started')progress(job,'working');else if(event.type==='item.started'&&event.item?.type==='command_execution')progress(job,'inspecting');else if(event.type==='item.completed'&&event.item?.type==='command_execution')progress(job,'working')}catch{}}
+     while((end=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,end);buffer=buffer.slice(end+1);try{const event=JSON.parse(line);if(event.type==='thread.started'&&/^[0-9a-f-]{36}$/.test(event.thread_id)){state.workerThread=event.thread_id;state.modelThreads||={};state.modelThreads[job.model]=event.thread_id;persist();progress(job,'working')}else if(event.type==='turn.started')progress(job,'working');else if(event.type==='item.started'&&event.item?.type==='command_execution')progress(job,'inspecting');else if(event.type==='item.completed'&&event.item?.type==='command_execution')progress(job,'working')}catch{}}
     });
     child.once('error',error=>{clearTimeout(timer);reject(error)});
     child.once('exit',code=>{clearTimeout(timer);ended=true;code===0?resolve():reject(Error('Codex exit '+code))});
@@ -209,7 +224,7 @@ function createEditor(root,options={}){
     if(s.bounds&&['width','height','imageWidth','imageHeight'].every(key=>Number.isFinite(s.bounds[key])&&s.bounds[key]>0&&s.bounds[key]<100000))selection.bounds=Object.fromEntries(['width','height','imageWidth','imageHeight'].map(key=>[key,s.bounds[key]]));
     const uploads=decodeUploads(data.attachments,data.requestId);
     const attachments=uploads.map(u=>({name:u.name,assetPath:u.assetPath,previewExt:u.preview.ext,previewMime:u.preview.mime,width:u.preview.width,height:u.preview.height,originalSha256:hash(u.original.bytes)}));
-    const createdAt=new Date().toISOString();const job={attachments,id:data.requestId,createdAt,lastActivityAt:createdAt,events:[{phase:'received',at:createdAt}],status:'queued',message:data.message.trim(),selection,hasScreenshot:false};
+    const createdAt=new Date().toISOString();const job={...chooseModel(data.mode,data.message),attachments,id:data.requestId,createdAt,lastActivityAt:createdAt,events:[{phase:'received',at:createdAt}],status:'queued',message:data.message.trim(),selection,hasScreenshot:false};
     state.jobs.push(job);persist();run(job,screenshot,uploads).catch(()=>{busy=false;job.status='error';job.answer='Операцията спря. Провери свободното място.';try{persist()}catch{}});response(res,202,publicJob(job));return true;
    }
    const reference=url.pathname.match(/^\/__editor\/jobs\/([0-9a-f-]{36})\/reference\/([0-2])$/);
@@ -224,3 +239,5 @@ function createEditor(root,options={}){
  return {handle,privateDir,session,signIn,signOut};
 }
 module.exports={createEditor,applyProposal,manifest};
+
+module.exports.chooseModel=chooseModel;

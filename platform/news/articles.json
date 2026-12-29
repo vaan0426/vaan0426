@@ -1,7 +1,167 @@
 {
   "version": 2,
-  "updatedAt": "2026-10-15",
+  "updatedAt": "2026-10-22",
   "articles": [
+    {
+      "id": "emotsionalna-blizost-dvoiki-2026",
+      "topic": "Двойки",
+      "title": "Емоционалната близост след терапия: смесени резултати при двойки",
+      "summary": "Нов анализ открива ограничени разлики в усещането, че партньорът е емоционално достъпен и откликва.",
+      "evidence": "Рецензирано изследване; прочетени са пълният текст и предварителният протокол.",
+      "sourceDate": "2026-09-23",
+      "sections": [
+        {
+          "title": "Какво сравнява изпитването",
+          "text": "Двойките са разпределени на случаен принцип между емоционално фокусирана терапия и списък на чакащи — група без изследваната терапия през сравнителния период. Изпитването обхваща Аржентина, Коста Рика, Гватемала, Мексико и Испания."
+        },
+        {
+          "title": "Какво означава близост тук",
+          "text": "Подходът работи с емоциите и повтарящите се взаимодействия между партньорите. Въпросникът BARE оценява собствената и партньорската достъпност, отзивчивост и ангажираност. В протокола той е допълнителен показател; основните включват удовлетвореността от връзката и привързаността — начина, по който човек преживява близостта."
+        },
+        {
+          "title": "Какво показва сравнението",
+          "text": "При сравнението между началото и края статистически значимо предимство има само в оценките на жените за поведението на партньора. Такова предимство липсва в самооценките и оценките на мъжете."
+        }
+      ],
+      "limitations": "Извадката е малка и включва само разнополови двойки. Анализът не разглежда проследяването след терапията. Текстът посочва p=0.003, а таблица 2 — p=0.033 за същото сравнение; несъответствието остава неизяснено.",
+      "studyFacts": [
+        {
+          "label": "Разпределени",
+          "value": "70 двойки"
+        },
+        {
+          "label": "Анализирани",
+          "value": "68 двойки"
+        },
+        {
+          "label": "Терапия",
+          "value": "Средно 18.8 сесии"
+        }
+      ],
+      "en": {
+        "title": "Emotional closeness after therapy: mixed findings in couples",
+        "summary": "A new analysis finds limited differences in the perception that a partner is emotionally available and responsive.",
+        "evidence": "Peer-reviewed research; the full paper and prospective protocol were read.",
+        "sections": [
+          {
+            "title": "What the trial compares",
+            "text": "Couples were randomly assigned to emotionally focused couple therapy or a waiting list — a group without the study therapy during the comparison period. The trial covered Argentina, Costa Rica, Guatemala, Mexico and Spain."
+          },
+          {
+            "title": "What closeness means here",
+            "text": "The approach addresses emotions and recurring interactions between partners. The BARE questionnaire assesses perceived accessibility, responsiveness and engagement in oneself and one's partner. The protocol lists it as an additional measure; primary measures include relationship satisfaction and attachment — how someone experiences closeness."
+          },
+          {
+            "title": "What the comparison shows",
+            "text": "Comparing changes from beginning to end, a statistically significant advantage appeared only in women's ratings of their partner's behavior. No such advantage appeared in self-ratings or men's ratings."
+          }
+        ],
+        "limitations": "The sample is small and includes only different-sex couples. The analysis excludes post-therapy follow-up. The text reports p=0.003 and Table 2 reports p=0.033 for the same comparison; the discrepancy remains unresolved.",
+        "studyFacts": [
+          {
+            "label": "Randomized",
+            "value": "70 couples"
+          },
+          {
+            "label": "Analyzed",
+            "value": "68 couples"
+          },
+          {
+            "label": "Therapy",
+            "value": "Average 18.8 sessions"
+          }
+        ],
+        "imageAlt": "A couple talking during a relaxed riverside walk in the city."
+      },
+      "sources": [
+        {
+          "title": "Attachment Behavior Change Following Emotionally Focused Couple Therapy: A Randomized Controlled Trial With Spanish-Speaking Couples",
+          "url": "https://onlinelibrary.wiley.com/doi/10.1111/jmft.70173"
+        },
+        {
+          "title": "Efficacy of Emotionally Focused Therapy among Spanish-speaking couples: study protocol of a randomized clinical trial in Argentina, Costa Rica, Guatemala, Mexico, and Spain",
+          "url": "https://link.springer.com/article/10.1186/s13063-022-06831-7"
+        }
+      ],
+      "factChecks": [
+        {
+          "claim": "Публикувано на 2026-09-23.",
+          "sourceIndex": 0,
+          "locator": "Article information: First published"
+        },
+        {
+          "claim": "Случайно разпределение, чакаща група, посочените държави.",
+          "sourceIndex": 1,
+          "locator": "Abstract/Methods; Trial design {8}"
+        },
+        {
+          "claim": "Подходът работи с емоции и взаимодействия.",
+          "sourceIndex": 1,
+          "locator": "Background and rationale {6a}, описание на EFT"
+        },
+        {
+          "claim": "BARE е допълнителен; основните показатели са разграничени.",
+          "sourceIndex": 1,
+          "locator": "Outcomes {12}: Primary outcomes; Secondary outcomes, BARE-12"
+        },
+        {
+          "claim": "70 разпределени; 68 анализирани.",
+          "sourceIndex": 0,
+          "locator": "2.1 Study Design"
+        },
+        {
+          "claim": "Средно 18.8 сесии.",
+          "sourceIndex": 0,
+          "locator": "2.2 Procedure"
+        },
+        {
+          "claim": "Предимство само в женските оценки за партньора.",
+          "sourceIndex": 0,
+          "locator": "3.3 Pre-Post Changes; Table 2, междугрупови сравнения"
+        },
+        {
+          "claim": "Малка разнополова извадка; без анализ на проследяването.",
+          "sourceIndex": 0,
+          "locator": "4.1 Limitations and Future Directions, първо, второ и четвърто ограничение"
+        },
+        {
+          "claim": "Различни p-стойности за същото сравнение.",
+          "sourceIndex": 0,
+          "locator": "3.3, последен абзац: 0.003; Table 2, Female/BARE-Partner: 0.033"
+        }
+      ],
+      "publishedAt": "2026-10-22",
+      "reviewedAt": "2026-10-22",
+      "image": "platform/images/news-reserve-couple-city-walk-v1-optimized.jpg",
+      "imageId": "reserve-couple-city-walk-v1",
+      "imageComposition": "riverside-walk-wide",
+      "imageAlt": "Двойка разговаря на спокойна разходка край градска река.",
+      "imageReason": "Внимателното изслушване между възрастни партньори съответства на темата за емоционалната отзивчивост. Широката крайречна сцена се различава от скорошната домашна кухня с дигитален контекст. Разходката е символична и не е представена като изследвана интервенция.",
+      "sourceKeys": [
+        {
+          "url": "https://onlinelibrary.wiley.com/doi/10.1111/jmft.70173",
+          "doi": "10.1111/jmft.70173",
+          "verification": "registry-metadata",
+          "title": "Attachment Behavior Change Following Emotionally Focused Couple Therapy: A Randomized Controlled Trial With Spanish‐Speaking Couples",
+          "publicationDate": "2026-09-23"
+        },
+        {
+          "url": "https://link.springer.com/article/10.1186/s13063-022-06831-7",
+          "doi": "10.1186/s13063-022-06831-7",
+          "verification": "registry-metadata",
+          "title": "Efficacy of Emotionally Focused Therapy among Spanish-speaking couples: study protocol of a randomized clinical trial in Argentina, Costa Rica, Guatemala, Mexico, and Spain",
+          "publicationDate": "2022-10-22"
+        }
+      ],
+      "editorialAudit": {
+        "checkedAt": "2026-10-22T06:03:24.393Z",
+        "mode": "automated-independent-source-and-translation-audit",
+        "confirmedSources": [
+          "https://onlinelibrary.wiley.com/doi/10.1111/jmft.70173",
+          "https://link.springer.com/article/10.1186/s13063-022-06831-7"
+        ]
+      }
+    },
     {
       "id": "roditelska-podkrepa-malki-polzi-metaanaliz-2026",
       "topic": "Деца и семейство",

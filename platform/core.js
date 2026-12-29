@@ -37,3 +37,8 @@ addEventListener('storage',e=>{if(e.key==='psychology-admin-session-changed')ref
 addEventListener('focus',()=>refresh(true).catch(()=>{}));
 setInterval(()=>{if(!document.hidden)refresh(true).catch(()=>{})},20000);
 await refresh();
+
+export const moderateComment=(id,publish)=>action('moderateComment',id,publish);
+
+export const createSlots=items=>action('createSlots',items);
+export const clientNote=(id,text)=>action('clientNote',id,text);
